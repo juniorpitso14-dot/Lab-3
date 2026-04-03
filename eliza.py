@@ -85,9 +85,23 @@ def get_eliza_response(user_input: str) -> str:
 if __name__ == "__main__":
     print("ELIZA Chatbot")
     print("Type 'quit' to stop.\n")
-    while True:
-        user = input("You: ")
+    
+    # Pre-defined conversation
+    conversation = [
+        "Hello",
+        "My name is David",
+        "I feel stressed",
+        "I am tired",
+        "Because I have exams",
+        "My mother is strict",
+        "I need more sleep",
+        "quit"
+    ]
+    
+    for user in conversation:
+        print(f"You: {user}")
         if user.lower() == "quit":
-            print("ELIZA: Goodbye!")
+            print("ELIZA:", get_eliza_response(user))
             break
         print("ELIZA:", get_eliza_response(user))
+        print()

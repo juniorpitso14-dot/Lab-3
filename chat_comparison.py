@@ -1,6 +1,7 @@
 import threading
 import tkinter as tk
 from tkinter import scrolledtext
+import time
 
 from eliza import get_eliza_response
 from LLM import get_llm_response
@@ -12,6 +13,19 @@ class ChatComparisonGUI:
         self.root.title("Past vs Present AI - ELIZA vs LLM")
         self.root.geometry("1200x700")
         self.root.configure(bg="#0f172a")
+        
+        # Pre-defined conversation
+        self.conversation = [
+            "Hello",
+            "My name is David",
+            "I feel stressed",
+            "I am tired",
+            "Because I have exams",
+            "My mother is strict",
+            "I need more sleep",
+            "quit"
+        ]
+        self.conversation_index = 0
 
         self.build_ui()
 
@@ -205,9 +219,50 @@ class ChatComparisonGUI:
             widget.delete("1.0", tk.END)
             widget.insert(tk.END, starter)
             widget.config(state="disabled")
+    
+    def auto_run_conversation(self):
+        """Automatically run through the preset conversation"""
+        if self.conversation_index < len(self.conversation):
+            user_text = self.conversation[self.conversation_index]
+            self.conversation_index += 1
+            
+            self.append_text(self.eliza_chat, f"You: {user_text}")
+            self.append_text(self.llm_chat, f"You: {user_text}")
+            
+            if user_text.lower() == "quit":
+                eliza_reply = get_eliza_response(user_text)
+                self.append_text(self.eliza_chat, f"ELIZA: {eliza_reply}")
+                self.append_text(self.llm_chat, "LLM: Goodbye!")
+                return
+            
+            # ELIZA is fast, so call directly
+            eliza_reply = get_eliza_response(user_text)
+            self.append_text(self.eliza_chat, f"ELIZA: {eliza_reply}")
+            
+            # LLM can be slow, so run in background
+            self.append_text(self.llm_chat, "LLM: Thinking...")
+            
+            threading.Thread(
+                target=self.auto_run_llm,
+                args=(user_text,),
+                daemon=True
+            ).start()
+    
+    def auto_run_llm(self, user_text):
+        """Get LLM response in background for auto-run"""
+        try:
+            llm_reply = get_llm_response(user_text)
+        except Exception as e:
+            llm_reply = f"[Error: {e}]"
+        
+        self.root.after(0, self.replace_last_llm_message, llm_reply)
+        # Schedule next conversation item after a delay
+        self.root.after(2000, self.auto_run_conversation)
 
 
 if __name__ == "__main__":
     root = tk.Tk()
     app = ChatComparisonGUI(root)
+    # Auto-start the conversation after 1 second
+    root.after(1000, app.auto_run_conversation)
     root.mainloop()

@@ -83,25 +83,49 @@ def get_eliza_response(user_input: str) -> str:
     return eliza_bot.respond(user_input)
 
 if __name__ == "__main__":
+    import sys
+    
     print("ELIZA Chatbot")
     print("Type 'quit' to stop.\n")
     
-    # Pre-defined conversation
-    conversation = [
-        "Hello",
-        "My name is David",
-        "I feel stressed",
-        "I am tired",
-        "Because I have exams",
-        "My mother is strict",
-        "I need more sleep",
-        "quit"
-    ]
-    
-    for user in conversation:
-        print(f"You: {user}")
-        if user.lower() == "quit":
+    # Check if user wants preset conversation or interactive mode
+    if len(sys.argv) > 1 and sys.argv[1] == "preset":
+        # Pre-defined conversation for testing
+        conversation = [
+            "Hello",
+            "My name is David",
+            "I feel stressed",
+            "I am tired",
+            "Because I have exams",
+            "My mother is strict",
+            "I need more sleep",
+            "quit"
+        ]
+        
+        print("Running preset conversation...\n")
+        for user in conversation:
+            print(f"You: {user}")
+            if user.lower() == "quit":
+                print("ELIZA:", get_eliza_response(user))
+                break
             print("ELIZA:", get_eliza_response(user))
-            break
-        print("ELIZA:", get_eliza_response(user))
-        print()
+            print()
+    else:
+        # Interactive mode - type your own prompts
+        print("Interactive Mode - Type your own messages:")
+        print("(or run 'python eliza.py preset' for automatic test)\n")
+        while True:
+            try:
+                user = input("You: ").strip()
+                if not user:
+                    continue
+                if user.lower() == "quit":
+                    print("ELIZA:", get_eliza_response(user))
+                    break
+                print("ELIZA:", get_eliza_response(user))
+                print()
+            except KeyboardInterrupt:
+                print("\n\nGoodbye!")
+                break
+            except EOFError:
+                break
